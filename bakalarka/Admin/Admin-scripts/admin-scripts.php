@@ -7,7 +7,9 @@ class DeleteDocument extends AdminController
 {
     public function run(): never
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
         if (!$this->checkPermission(['admin', 'dev'])) {
             $this->respond(false, 'Nemáte oprávnenie mazať súbory', 403);
@@ -114,7 +116,9 @@ class DeleteMessage extends AdminController
 {
     public function run(): never
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
         if (!$this->checkPermission(['admin', 'dev'])) {
             $this->respond(false, 'Nemáte oprávnenie mazať súbory', 403);
@@ -174,7 +178,9 @@ class UpdateMessage extends AdminController
 {
     public function run(): never
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
         if (!$this->checkPermission(['admin', 'dev'])) {
             $this->respond(false, 'Nemáte oprávnenie mazať súbory', 403);
@@ -242,6 +248,121 @@ class UpdateMessage extends AdminController
         }
     }
 }
+class Login extends AdminController
+{
+    public function run(): never
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        try {
+            if (!$this->checkPostMethod()) {
+                $this->respond(false, 'Neplatná požiadavka', 400);
+            }
+
+            if (!$this->csrfCheck()) {
+                $this->respond(false, 'Neplatný token', 403);
+            }
+
+            $username = $_POST['username'] ?? '';
+            $password = $_POST['password'] ?? '';
+
+            if (!is_string($username) || !is_string($password)) {
+                $this->respond(false, 'Neplatné vstupné údaje', 400);
+            }
+
+            $username = trim($username);
+
+            if ($username === '' || $password === '') {
+                $this->respond(false, 'Nie je zadané meno alebo heslo', 400);
+            }
+
+            if (!$this->login($username, $password)) {
+                $this->respond(false, 'Zadané meno alebo heslo sú nesprávne', 403);
+            }
+            header('Location: ../../Pages/index.php');
+            exit;
+
+        } catch (Throwable $e) {
+            error_log('Login error: ' . $e->getMessage());
+
+            $this->respond(false, 'Nastala interná chyba servera', 500);
+        }
+    }
+
+    private function login(string $username, string $password): bool
+    {
+        $sql = "SELECT id, username, password_hash, role
+                FROM admins
+                WHERE username = :username
+                LIMIT 1";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['username' => $username]);
+
+        $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$admin || !password_verify($password, $admin['password_hash'])) {
+            return false;
+        }
+
+        session_regenerate_id(true);
+
+        $_SESSION['admin_id'] = $admin['id'];
+        $_SESSION['admin_username'] = $admin['username'];
+        $_SESSION['admin_role'] = $admin['role'];
+
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        return true;
+    }
+}
+
+class Logout extends AdminController
+{
+    public function run(): never
+    {
+
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        try {
+
+            if (!$this->checkPostMethod()) {
+                $this->respond(false, 'Neplatná požiadavka', 400);
+            }
+
+            if (!$this->csrfCheck()) {
+                $this->respond(false, 'Neplatný token', 403);
+            }
+            $_SESSION = [];
+
+            if (ini_get("session.use_cookies")) {
+                $params = session_get_cookie_params();
+                setcookie(
+                    session_name(),
+                    '',
+                    time() - 42000,
+                    $params["path"],
+                    $params["domain"],
+                    $params["secure"],
+                    $params["httponly"]
+                );
+            }
+
+            session_destroy();
+
+            header('Location: ../../Pages/index.php');
+            exit;
+        } catch (Throwable $e) {
+            error_log('Logout error: ' . $e->getMessage());
+
+            $this->respond(false, 'Nastala interná chyba servera', 500);
+        }
+    }
+}
 
 
 class UpdateLanguage extends AdminController
@@ -287,6 +408,12 @@ switch ($action) {
         (new UpdateDocument($pdo))->run();
         break;
 
+    case 'login':
+        (new Login($pdo))->run();
+        break;
+    case 'logout':
+        (new Logout($pdo))->run();
+        break;
     default:
         http_response_code(400);
         exit('Neznáma akcia.');

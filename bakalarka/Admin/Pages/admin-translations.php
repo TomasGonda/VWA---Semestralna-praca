@@ -1,14 +1,16 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 if (
     !isset($_SESSION['admin_id']) ||
     !in_array($_SESSION['admin_role'], ['admin', 'dev'], true)
 ) {
-    header('Location: ../Pages/index.php');
+    header('Location: ../../Pages/index.php');
     exit;
 }
 
-require_once __DIR__ . '/../databaseConections/database.php';
+require_once __DIR__ . '/../../databaseConections/database.php';
 
 /*Vygenerovany sql*/
 $sql = "SELECT
@@ -36,10 +38,10 @@ $translations = $stmt->fetchAll(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Správy | Administrácia LGR</title>
 
-    <link rel="stylesheet" href="../../shared/css/global.css">
-    <link rel="stylesheet" href="../../shared/css/Admin/adminTranslations.css">
+    <link rel="stylesheet" href="../../../shared/css/global.css">
+    <link rel="stylesheet" href="../../../shared/css/Admin/adminTranslations.css">
     <script>
-        const BASE_URL = "../../shared/";
+        const BASE_URL = "../../../shared/";
     </script>
 
 </head>
@@ -48,13 +50,13 @@ $translations = $stmt->fetchAll(); ?>
     <main>
         <div class="admin-messages">
             <h1>Preklady</h1>
-            <a href="../Pages/index.php">Späť na hlavnú stránku</a>
+            <a href="../../Pages/index.php">Späť na hlavnú stránku</a>
             <div class="form-list">
                 <?php if (($_SESSION['admin_role'] ?? '') === 'dev'): ?>
                     <article class="form-card">
                         <h2>Vytvoriť nový</h2>
 
-                        <form class="admin-form create-translation" data-url="../Dev-tools/Dev-scripts/manage-language.php"
+                        <form class="admin-form create-translation" data-url="../../Dev-tools/Dev-scripts/manage-language.php"
                             method="POST">
 
                             <input type="hidden" name="action" value="create">
@@ -91,7 +93,7 @@ $translations = $stmt->fetchAll(); ?>
                 <?php foreach ($translations as $translation): ?>
                     <article class="form-card translation-card" id="translation-<?= htmlspecialchars($translation['tk']) ?>"
                         data-tag="<?= htmlspecialchars($translation['tk']) ?>">
-                        <form class="admin-form edit-translation" data-url="Admin-scripts/updateLanguage.php" method="POST">
+                        <form class="admin-form edit-translation" data-url="../Admin-scripts/updateLanguage.php" method="POST">
 
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                             <input type="hidden" name="id_sk" value="<?= (int) $translation['id_sk'] ?>">
@@ -112,7 +114,7 @@ $translations = $stmt->fetchAll(); ?>
                             <p class="form-message" hidden></p>
                         </form>
                         <?php if (($_SESSION['admin_role'] ?? '') === 'dev'): ?>
-                            <form class="admin-form delete-translation" data-url="../Dev-tools/Dev-scripts/manage-language.php"
+                            <form class="admin-form delete-translation" data-url="../../Dev-tools/Dev-scripts/manage-language.php"
                                 method="POST" onsubmit="return confirm('Naozaj chcete vymazať tento preklad?');">
 
                                 <input type="hidden" name="action" value="delete">
@@ -135,5 +137,5 @@ $translations = $stmt->fetchAll(); ?>
             </div>
         </div>
     </main>
-    <script src="../../shared/js/Admin-js/admin-scripts.js"></script>
+    <script src="../../../shared/js/Admin-js/admin-scripts.js"></script>
 </body>

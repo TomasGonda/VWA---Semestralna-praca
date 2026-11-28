@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../phpComponents/database_ini.php';
+require_once __DIR__ . '/../databaseConections/database_ini.php';
 
 ?>
 

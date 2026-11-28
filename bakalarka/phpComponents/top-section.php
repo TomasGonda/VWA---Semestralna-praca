@@ -15,17 +15,22 @@
             <h2>Developer</h2>
         <?php else: ?>
             <h2>Administrátor</h2>
-        <?php endif?>
+        <?php endif ?>
+        <p id="contact-message" class="form-message" hidden></p>
 
         <div class="admin-controls">
             <a href="">Správa produktov</a>
-            <a href="../Admin/admin-files.php">Správa súborov</a>
+            <a href="../Admin/Pages/admin-files.php">Správa súborov</a>
             <a href="../Admin/Pages/adminFormular.php">Správy z formulára</a>
-            <a href="../Admin/admin-translations.php">Správa prekladov</a>
+            <a href="../Admin/Pages/admin-translations.php">Správa prekladov</a>
             <?php if (($_SESSION['admin_role'] ?? '') === 'dev'): ?>
                 <a href="../Dev-tools/devPanel.php">Developer sekcia</a>
             <?php endif; ?>
-            <a href="../Admin/logout.php">Odhlásiť sa</a>
+            <form method="POST" action="../Admin/Admin-scripts/admin-scripts.php">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                <input type="hidden" name="action" value="logout">
+                <button class="logout" type="submit">Odhlásiť sa</button>
+            </form>
         </div>
     </section>
 
@@ -49,7 +54,6 @@
                 <a href="../Pages/contact.php">
                     <?= htmlspecialchars($translations['contact'] ?? 'Kontakt') ?>
                 </a>
-
                 <div class="language-switch">
                     <button class="language-button" type="button" aria-expanded="false">
                         <?php if ($language === 'sk'): ?>
@@ -130,6 +134,4 @@
 
         </nav>
     </div>
-
-    <script src="../../shared/js/client-scripts.js" defer></script>
 </div>
