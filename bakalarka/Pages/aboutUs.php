@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../phpComponents/database_ini.php';
+require_once __DIR__ . '/../databaseConections/database_ini.php';
 ?>
 
 <!DOCTYPE html>
@@ -17,6 +17,7 @@ require_once __DIR__ . '/../phpComponents/database_ini.php';
     <script>
         const BASE_URL = "../../shared/";
     </script>
+    <script src="../../shared/js/client-scripts.js" defer></script>
 </head>
 
 <body>

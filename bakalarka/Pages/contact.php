@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../phpComponents/database_ini.php';
+require_once __DIR__ . '/../databaseConections/database_ini.php';
 
 $contactStatus = $_GET['contact'] ?? '';
 
@@ -30,14 +30,14 @@ $messageKey = $contactMessageKey[$contactStatus] ?? '';
     <script>
         const BASE_URL = "../../shared/";
     </script>
-
+    <script src="../../shared/js/client-scripts.js" defer></script>
 </head>
 
 <body>
     <?php require_once __DIR__ . '/../phpComponents/top-section.php'; ?>
     <section class="contact-section">
         <div class="main-columns">
-            <form id="contact-form" class="contact-form" method="post" action="../databaseConections/contact-submit.php" novalidate>
+            <form id="contact-form" class="contact-form" method="post" action="../Models/contactModel.php" novalidate>
                 <p id="contact-message" class="form-message" hidden></p>
                 <input type="hidden" name="language" value="<?= htmlspecialchars($language) ?>">
                 <div class="form-group">
@@ -128,6 +128,4 @@ $messageKey = $contactMessageKey[$contactStatus] ?? '';
             </div>
         </div>
     </section>
-
-    <script src="../../shared/js/client-scripts.js"></script>
 </body>

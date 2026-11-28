@@ -1,6 +1,8 @@
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 if (
     !isset($_SESSION['admin_id']) ||
     !in_array($_SESSION['admin_role'] ?? '', ['admin', 'dev'], true)
