@@ -453,6 +453,10 @@ class CreateProduct extends AdminController
             $this->respond(false, 'Obrázok sa nepodarilo uložiť.', 500);
         }
 
+        if (!chmod($uploadPath, 0664)) {
+            error_log('Nepodarilo sa nastaviť oprávnenia obrázka: ' . $uploadPath);
+        }
+
         try {
             $this->pdo->beginTransaction();
 
