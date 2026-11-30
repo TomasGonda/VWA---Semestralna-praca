@@ -237,7 +237,9 @@ class AdminFormsResponds {
             '.create-translation',
             '.edit-document',
             '.delete-document',
-            '.upload-document'
+            '.upload-document',
+            '.create-product',
+            '.edit-product'
         ];
 
         console.log('Všetky formuláre na stránke:',
@@ -259,7 +261,7 @@ class AdminFormsResponds {
     }
 
     init() {
-        console.log('Init AdminFormsResponds');
+        /*console.log('Init AdminFormsResponds');
 
         if (this.forms.length === 0) {
             console.log('Neboli nájdené žiadne podporované formuláre.');
@@ -268,6 +270,15 @@ class AdminFormsResponds {
 
         this.forms.forEach(form => {
             form.addEventListener('submit', (event) => {
+                this.handleSubmit(event, form);
+            });
+        });*/
+
+        this.forms.forEach(form => {
+            console.log('Pripájam submit listener:', form.className);
+
+            form.addEventListener('submit', (event) => {
+                console.log('SUBMIT EVENT:', form.className);
                 this.handleSubmit(event, form);
             });
         });

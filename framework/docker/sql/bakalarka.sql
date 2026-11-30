@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hostiteľ: 127.0.0.1:3307
--- Čas generovania: Sun 15.Nov 2026, 09:25
+-- Čas generovania: Po 30.Nov 2026, 14:22
 -- Verzia serveru: 10.4.32-MariaDB
 -- Verzia PHP: 8.5.12
 
@@ -61,15 +61,6 @@ CREATE TABLE `contact` (
   `is_resolved` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Sťahujem dáta pre tabuľku `contact`
---
-
-INSERT INTO `contact` (`id`, `first_name`, `last_name`, `email`, `phone`, `note`, `gdpr_consent`, `created_at`, `is_resolved`) VALUES
-(7, 'meho', 'dawdawd', 'gmail@gmail.com', '+421907123456', 'dawd', 1, '2026-11-12 18:43:44', 0),
-(8, 'mrkva', 'zelena', 'gmail@gmail.com', '+421907123456', 'esgaw', 1, '2026-11-12 18:49:08', 0),
-(9, 'test', 'fero', 'gmaio@lfr.sk', '+987546424', 'fawfawfaw', 1, '2026-11-12 21:31:49', 0);
-
 -- --------------------------------------------------------
 
 --
@@ -110,6 +101,48 @@ CREATE TABLE `languages` (
 INSERT INTO `languages` (`id`, `code`, `name`) VALUES
 (1, 'sk', 'Slovenčina'),
 (2, 'en', 'English');
+
+-- --------------------------------------------------------
+
+--
+-- Štruktúra tabuľky pre tabuľku `products`
+--
+
+CREATE TABLE `products` (
+  `id_product` int(10) UNSIGNED NOT NULL,
+  `obrazok` varchar(255) NOT NULL,
+  `cena` decimal(10,2) NOT NULL,
+  `dostupnost` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Sťahujem dáta pre tabuľku `products`
+--
+
+INSERT INTO `products` (`id_product`, `obrazok`, `cena`, `dostupnost`) VALUES
+(1, 'aa6c6679d4b5ed72cd82bda3760b7f60.jpg', 999.00, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Štruktúra tabuľky pre tabuľku `product_translations`
+--
+
+CREATE TABLE `product_translations` (
+  `id_product` int(10) UNSIGNED NOT NULL,
+  `language_id` int(10) UNSIGNED NOT NULL,
+  `nazov` varchar(255) NOT NULL,
+  `popisok` text DEFAULT NULL,
+  `parametre` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Sťahujem dáta pre tabuľku `product_translations`
+--
+
+INSERT INTO `product_translations` (`id_product`, `language_id`, `nazov`, `popisok`, `parametre`) VALUES
+(1, 1, 'Pardubice', 'Tabula v Pardubiciach', '286x163 px\r\nPardubuce\r\nNieco\r\nIne\r\nData'),
+(1, 2, 'Pardubice EN', 'Tabula v Pardubiciach EN', '286x163 px\r\nPardubuce\r\nNieco\r\nIne\r\nData\r\nEN');
 
 -- --------------------------------------------------------
 
@@ -213,7 +246,13 @@ INSERT INTO `translations` (`id`, `language_id`, `translation_key`, `translation
 (88, 2, 'general_info', 'General informations'),
 (89, 1, 'ski_web', 'Ski'),
 (90, 2, 'ski_web', 'Ski'),
-(91, 1, 'aaaa', 'aaaa');
+(95, 1, 'product1', 'produkt'),
+(97, 1, 'personal_info', 'Osobné údaje'),
+(98, 2, 'personal_info', 'Personal informations'),
+(99, 1, 'download_pdf', 'Stiahnuť PDF'),
+(100, 2, 'download_pdf', 'Download PDF'),
+(101, 1, 'personal_info_label', 'Informácie o uchovávaní osobných údajov'),
+(102, 2, 'personal_info_label', 'Informations about personal data handeling');
 
 --
 -- Kľúče pre exportované tabuľky
@@ -246,6 +285,19 @@ ALTER TABLE `languages`
   ADD UNIQUE KEY `code` (`code`);
 
 --
+-- Indexy pre tabuľku `products`
+--
+ALTER TABLE `products`
+  ADD PRIMARY KEY (`id_product`);
+
+--
+-- Indexy pre tabuľku `product_translations`
+--
+ALTER TABLE `product_translations`
+  ADD PRIMARY KEY (`id_product`,`language_id`),
+  ADD KEY `fk_product_translation_language` (`language_id`);
+
+--
 -- Indexy pre tabuľku `translations`
 --
 ALTER TABLE `translations`
@@ -266,7 +318,7 @@ ALTER TABLE `admins`
 -- AUTO_INCREMENT pre tabuľku `contact`
 --
 ALTER TABLE `contact`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT pre tabuľku `document`
@@ -281,14 +333,27 @@ ALTER TABLE `languages`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
+-- AUTO_INCREMENT pre tabuľku `products`
+--
+ALTER TABLE `products`
+  MODIFY `id_product` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT pre tabuľku `translations`
 --
 ALTER TABLE `translations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=93;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=111;
 
 --
 -- Obmedzenie pre exportované tabuľky
 --
+
+--
+-- Obmedzenie pre tabuľku `product_translations`
+--
+ALTER TABLE `product_translations`
+  ADD CONSTRAINT `fk_product_translation_language` FOREIGN KEY (`language_id`) REFERENCES `languages` (`id`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_product_translation_product` FOREIGN KEY (`id_product`) REFERENCES `products` (`id_product`) ON DELETE CASCADE;
 
 --
 -- Obmedzenie pre tabuľku `translations`
