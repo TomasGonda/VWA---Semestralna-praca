@@ -144,4 +144,30 @@
     background: red;
 }
 
+/*Product drop zone*/
+.product-drop-zone {
+    border: 2px dashed #888;
+    border-radius: 10px;
+    padding: 25px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
 
+.product-drop-zone:hover,
+.product-drop-zone.drag-over {
+    border-color: #007bff;
+    background-color: rgba(0, 123, 255, 0.08);
+}
+
+.product-drop-zone img {
+    max-width: 50%;
+    max-height: 200px;
+    object-fit: contain;
+    margin-top: 10px;
+}
+
+.product-drop-zone span {
+    display: block;
+    color: #888;
+}

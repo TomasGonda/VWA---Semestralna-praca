@@ -415,10 +415,125 @@ class AdminFormsResponds {
     }
 }
 
+class ProductImageUpload {
+
+    constructor() {
+        this.dropZone = document.getElementById('product-drop-zone');
+        this.fileInput = document.getElementById('product-img-input');
+        this.preview = document.getElementById('product-image-preview');
+        this.dropContent = this.dropZone?.querySelector('.drop-content');
+        this.previewUrl = null;
+
+        if (!this.dropZone || !this.fileInput || !this.preview) {
+            return;
+        }
+
+        this.init();
+    }
+
+    init() {
+        this.dropZone.addEventListener('click', () => {
+            this.fileInput.click();
+        });
+
+        this.fileInput.addEventListener('change', () => {
+            this.handleFile(this.fileInput.files[0]);
+        });
+
+        this.dropZone.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            this.dropZone.classList.add('drag-over');
+        });
+
+        this.dropZone.addEventListener('dragleave', () => {
+            this.dropZone.classList.remove('drag-over');
+        });
+
+        this.dropZone.addEventListener('drop', (event) => {
+            event.preventDefault();
+            this.dropZone.classList.remove('drag-over');
+
+            const file = event.dataTransfer.files[0];
+
+            if (file) {
+                this.fileInput.files = event.dataTransfer.files;
+                this.handleFile(file);
+            }
+        });
+    }
+
+    handleFile(file) {
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        const form = this.dropZone.closest('form');
+
+        if (!file) {
+            return;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            this.showMessage('Nepodporovaný formát obrázka.', false, form);
+            this.fileInput.value = '';
+            this.clearPreview();
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            this.showMessage('Obrázok môže mať maximálne 5 MB.', false, form);
+            this.fileInput.value = '';
+            this.clearPreview();
+            return;
+        }
+
+        this.clearPreview();
+
+        this.previewUrl = URL.createObjectURL(file);
+
+        this.preview.src = this.previewUrl;
+        this.preview.hidden = false;
+        this.dropContent.hidden = true;
+
+        this.showMessage('Obrázok bol úspešne vybraný.', true, form);
+    }
+
+    clearPreview() {
+        if (this.previewUrl) {
+            URL.revokeObjectURL(this.previewUrl);
+            this.previewUrl = null;
+        }
+
+        this.preview.removeAttribute('src');
+        this.preview.hidden = true;
+        this.dropContent.hidden = false;
+    }
+
+    showMessage(message, success, form) {
+        const messageElement = form?.querySelector('.form-message');
+
+        if (!messageElement) {
+            console.error('Element na vypísanie správy nebol nájdený.');
+            return;
+        }
+
+        messageElement.hidden = false;
+        messageElement.textContent = message;
+        messageElement.className = 'form-message';
+
+        messageElement.classList.add(
+            success ? 'success' : 'error'
+        );
+    }
+}
+
 
 document.addEventListener('DOMContentLoaded', () => {
     new TranslationSearch();
     //new AdminTranslationAjax();
     new AdminUploadFile();
     new AdminFormsResponds();
+    new ProductImageUpload();
 });

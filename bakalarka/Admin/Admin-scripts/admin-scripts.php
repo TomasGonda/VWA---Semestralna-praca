@@ -329,7 +329,6 @@ class Logout extends AdminController
         }
 
         try {
-
             if (!$this->checkPostMethod()) {
                 $this->respond(false, 'Neplatná požiadavka', 400);
             }
@@ -364,6 +363,84 @@ class Logout extends AdminController
     }
 }
 
+class CreateProduct extends AdminController
+{
+    public function run(): never
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_FILES['product_img_form']) || $_FILES['product_img_form']['error'] !== UPLOAD_ERR_OK) {
+            $this->respond(false, 'Obrázok sa nepodarilo nahrať', 500);
+        }
+
+        $file = $_FILES['product_img_form'];
+
+        if ($file['size'] > (5 * 1024 * 1024)) {
+            $this->respond(false, 'Obrázok môže mať maximálne 5MB', 402);
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($file['tmp_name']);
+
+        $allowedTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        if (!isset($allowedTypes[$mimeType])) {
+            $this->respond(false, 'Obrázok nie je v podporovanom formáte', 402);
+        }
+
+        $uploadDirectory = __DIR__ . '/../../../shared/imgs';
+
+        $imageName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+
+        $uploadPath = $uploadDirectory . $imageName;
+
+        if (!move_uploaded_file($file['tmp_name'], $uploadPath)) {
+            $this->respond(false, 'Obrázok sa nepodarilo uložiť', 500);
+        }
+
+        try {
+        $this->pdo->beginTransaction();
+        $sql = "INSERT INTO products
+        (id_translation, nazov, popisok, obrazok, cena, dostupnost)
+        VALUES
+        (:id_translation, :nazov, :popisok, :obrazok, :cena, :dostupnost)";
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $stmt->execute([
+                //'id_translation' => $idTranslation,
+                'nazov' => $_POST['product_name_form'],
+                'popisok' => $_POST['product_note_form'],
+                'obrazok' => $imageName,
+                'cena' => $_POST['product_price_form'],
+                'dostupnost' => $_POST['product_stored_form']
+            ]);
+
+            $this->respond(true, 'Obrázok sa úspešne uložil', 200);
+        } catch (Throwable $e) {
+            error_log('Logout error: ' . $e->getMessage());
+
+            $this->respond(false, 'Nastala interná chyba servera', 500);
+        }
+    }
+}
+
+class UpdateProduct extends AdminController
+{
+
+}
+
+class DeleteProduct extends AdminController
+{
+
+}
+
 
 class UpdateLanguage extends AdminController
 {
@@ -379,7 +456,6 @@ class UpdateDocument extends AdminController
 {
 
 }
-
 
 $action = $_POST['action'] ?? '';
 
@@ -413,6 +489,15 @@ switch ($action) {
         break;
     case 'logout':
         (new Logout($pdo))->run();
+        break;
+    case 'create-product':
+        (new CreateProduct($pdo))->run();
+        break;
+    case 'update-product':
+        (new UpdateProduct($pdo))->run();
+        break;
+    case 'delete-product':
+        (new DeleteProduct($pdo))->run();
         break;
     default:
         http_response_code(400);
