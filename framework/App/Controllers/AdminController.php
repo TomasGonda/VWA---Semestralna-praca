@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\ProductModel;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -304,6 +305,216 @@ class AdminController extends BaseController
         return $this->jsonResponse(true, 'Preklad sa úspešne uložil.');
         exit;
     }
+
+    public function adminProduct(Request $request)
+    {
+        $products = ProductModel::getAllProductsWithTranslations();
+        return $this->html([
+            'products' => $products
+        ]);
+    }
+
+    public function createProduct(Request $request): Response
+    {
+        $user = $this->app->getAppUser();
+
+        if (!$user->isLoggedIn()) {
+            return $this->jsonResponse(false, 'Nie ste prihlásený.', 401);
+        }
+
+        if (!in_array($user->getRole(), ['admin', 'dev'], true)) {
+            return $this->jsonResponse(false, 'Nemáte oprávnenie vykonať túto akciu.', 403);
+        }
+        $sessionToken = $_SESSION['csrf_token'] ?? '';
+        $submittedToken = $_POST['csrf_token'] ?? '';
+
+        if (
+            !is_string($sessionToken) ||
+            !is_string($submittedToken) ||
+            $sessionToken === '' ||
+            !hash_equals($sessionToken, $submittedToken)
+        ) {
+            return $this->jsonResponse(false, 'Neplatný CSRF token.', 403);
+        }
+
+        $nameSK = $_POST['product_name_form_sk'] ?? '';
+        $noteSK = $_POST['product_note_form_sk'] ?? '';
+        $parametersSK = $_POST['product_parameters_form_sk'] ?? '';
+
+        $nameEN = $_POST['product_name_form_en'] ?? '';
+        $noteEN = $_POST['product_note_form_en'] ?? '';
+        $parametersEN = $_POST['product_parameters_form_en'] ?? '';
+
+        $price = $_POST['product_price_form'] ?? '';
+        $availability = $_POST['product_stored_form'] ?? '';
+
+        $textFields = [
+            $nameSK,
+            $noteSK,
+            $parametersSK,
+            $nameEN,
+            $noteEN,
+            $parametersEN
+        ];
+
+        foreach ($textFields as $field) {
+            if (!is_string($field)) {
+                return $this->jsonResponse(false, 'Neplatné údaje produktu.', 400);
+            }
+        }
+
+        if (!is_string($price) || !is_string($availability)) {
+            return $this->jsonResponse(false, 'Neplatné údaje produktu.', 400);
+        }
+
+        $nameSK = trim($nameSK);
+        $noteSK = trim($noteSK);
+        $parametersSK = trim($parametersSK);
+
+        $nameEN = trim($nameEN);
+        $noteEN = trim($noteEN);
+        $parametersEN = trim($parametersEN);
+
+        if (
+            $nameSK === '' || $noteSK === '' || $parametersSK === '' ||
+            $nameEN === '' || $noteEN === '' || $parametersEN === ''
+        ) {
+            return $this->jsonResponse(false, 'Vyplňte všetky údaje produktu.', 400);
+        }
+
+        if (!is_numeric($price) || !is_finite((float) $price) || (float) $price < 0) {
+            return $this->jsonResponse(false, 'Neplatná cena produktu.', 400);
+        }
+
+        if (!in_array($availability, ['0', '1'], true)) {
+            return $this->jsonResponse(false, 'Neplatná dostupnosť produktu.', 400);
+        }
+
+        if (
+            !isset($_FILES['product_img_form']) ||
+            !is_array($_FILES['product_img_form']) ||
+            $_FILES['product_img_form']['error'] !== UPLOAD_ERR_OK
+        ) {
+            return $this->jsonResponse(false, 'Obrázok sa nepodarilo nahrať.', 400);
+        }
+
+        $file = $_FILES['product_img_form'];
+
+        if ($file['size'] <= 0 || $file['size'] > 5 * 1024 * 1024) {
+            return $this->jsonResponse(false, 'Obrázok môže mať maximálne 5 MB.', 400);
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($file['tmp_name']);
+
+        $allowedTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        if (!isset($allowedTypes[$mimeType])) {
+            return $this->jsonResponse(false, 'Nepodporovaný formát obrázka.', 400);
+        }
+
+        $uploadDirectory = dirname(__DIR__, 3) . '/shared/imgs/';
+
+        if (!is_dir($uploadDirectory) || !is_writable($uploadDirectory)) {
+            return $this->jsonResponse(false, 'Priečinok na obrázky nie je dostupný.', 500);
+        }
+
+        $imageName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+        $uploadPath = $uploadDirectory . $imageName;
+
+        if (!move_uploaded_file($file['tmp_name'], $uploadPath)) {
+            return $this->jsonResponse(false, 'Obrázok sa nepodarilo uložiť.', 500);
+        }
+
+        try {
+            $db = Connection::getInstance();
+
+            $db->beginTransaction();
+
+            $sql = "INSERT INTO products
+                (obrazok, cena, dostupnost)
+                VALUES
+                (:obrazok, :cena, :dostupnost)";
+
+            $stmt = $db->prepare($sql);
+
+            $stmt->execute([
+                'obrazok' => $imageName,
+                'cena' => $price,
+                'dostupnost' => $availability
+            ]);
+
+            $productId = (int) $db->lastInsertId();
+
+            $sql = "SELECT code, id
+                FROM languages
+                WHERE code IN ('sk', 'en')";
+
+            $stmt = $db->query($sql);
+            $languages = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+
+            if (!isset($languages['sk'], $languages['en'])) {
+                throw new \RuntimeException('Požadované jazyky neboli nájdené.');
+            }
+
+            $sql = "INSERT INTO product_translations
+                (id_product, language_id, nazov, popisok, parametre)
+                VALUES
+                (:id_product, :language_id, :nazov, :popisok, :parametre)";
+
+            $stmt = $db->prepare($sql);
+
+            $stmt->execute([
+                'id_product' => $productId,
+                'language_id' => $languages['sk'],
+                'nazov' => $nameSK,
+                'popisok' => $noteSK,
+                'parametre' => $parametersSK
+            ]);
+
+            $stmt->execute([
+                'id_product' => $productId,
+                'language_id' => $languages['en'],
+                'nazov' => $nameEN,
+                'popisok' => $noteEN,
+                'parametre' => $parametersEN
+            ]);
+
+            $db->commit();
+
+            return $this->jsonResponse(true, 'Produkt bol úspešne vytvorený.');
+
+        } catch (Throwable $e) {
+
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            if (file_exists($uploadPath)) {
+                unlink($uploadPath);
+            }
+
+            error_log('CreateProduct error: ' . $e->getMessage());
+
+            return $this->jsonResponse(false, 'Produkt sa nepodarilo vytvoriť.', 500);
+        }
+    }
+
+
+
+    public function updateProduct(Request $request)
+    {
+
+    }
+    public function deleteProduct(Request $request)
+    {
+
+    }
+
     public function uploadDocument(Request $request): Response
     {
     }

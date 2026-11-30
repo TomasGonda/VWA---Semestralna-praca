@@ -45,8 +45,8 @@
         <?php endif; ?>
 
         <div class="admin-controls">
-            <a href="">Správa produktov</a>
-            <a href="<?= $link->url("admin.admin-files") ?>">Správa súborov</a>
+            <a href="<?= $link->url("admin.adminProduct") ?>">Správa produktov</a>
+            <a href="<?= $link->url("admin.adminFiles") ?>">Správa súborov</a>
             <a href="<?= $link->url("admin.adminFormular") ?>">Správy z formulára</a>
             <a href="<?= $link->url("admin.adminTranslations") ?>">Správa prekladov</a>
 

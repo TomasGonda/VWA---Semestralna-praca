@@ -25,6 +25,14 @@ $view->setLayout(null);
             <h1>Preklady</h1>
             <a href="<?= $link->url("home.index") ?>">Späť na hlavnú stránku</a>
             <div class="form-list">
+                <article class="form-card">
+                    <h2>Hľadať</h2>
+                    <form id="translation-search">
+                        <input type="search" id="search-input" placeholder="Zadaj tag prekladu...">
+                        <button type="submit">Hľadať</button>
+                    </form>
+                    <p id="search-message" hidden></p>
+                </article>
                 <?php if ($isDev): ?>
                     <p id="contact-message" class="form-message" hidden></p>
                     <h2>Vytvoriť nový</h2>
@@ -55,7 +63,8 @@ $view->setLayout(null);
                 <?php endif ?>
 
                 <?php foreach ($translations as $translation): ?>
-                    <article class="form-card">
+                    <article class="form-card translation-card" id="translation-<?= htmlspecialchars($translation['tk']) ?>"
+                        data-tag="<?= htmlspecialchars($translation['tk']) ?>">
                         <form class="admin-form delete-translation" method="POST"
                             data-url="<?= $link->url('admin.updateLanguage') ?>">
 

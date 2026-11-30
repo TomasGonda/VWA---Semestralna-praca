@@ -19,7 +19,7 @@
         <p id="contact-message" class="form-message" hidden></p>
 
         <div class="admin-controls">
-            <a href="">Správa produktov</a>
+            <a href="../Admin/Pages/adminProducts.php">Správa produktov</a>
             <a href="../Admin/Pages/admin-files.php">Správa súborov</a>
             <a href="../Admin/Pages/adminFormular.php">Správy z formulára</a>
             <a href="../Admin/Pages/admin-translations.php">Správa prekladov</a>
