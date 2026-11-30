@@ -371,14 +371,60 @@ class CreateProduct extends AdminController
             session_start();
         }
 
-        if (!isset($_FILES['product_img_form']) || $_FILES['product_img_form']['error'] !== UPLOAD_ERR_OK) {
-            $this->respond(false, 'Obrázok sa nepodarilo nahrať', 500);
+        if (!$this->checkPostMethod()) {
+            $this->respond(false, 'Neplatná požiadavka.', 400);
+        }
+
+        if (!$this->checkPermission(['admin', 'dev'])) {
+            $this->respond(false, 'Nemáte oprávnenie.', 403);
+        }
+
+        if (!$this->csrfCheck()) {
+            $this->respond(false, 'Neplatný CSRF token.', 403);
+        }
+
+        $nameSK = trim($_POST['product_name_form_sk'] ?? '');
+        $noteSK = trim($_POST['product_note_form_sk'] ?? '');
+        $parametersSK = trim($_POST['product_parameters_form_sk'] ?? '');
+
+        $nameEN = trim($_POST['product_name_form_en'] ?? '');
+        $noteEN = trim($_POST['product_note_form_en'] ?? '');
+        $parametersEN = trim($_POST['product_parameters_form_en'] ?? '');
+
+        $price = $_POST['product_price_form'] ?? '';
+        $availability = $_POST['product_stored_form'] ?? '';
+
+        if (
+            !is_string($nameSK) || !is_string($noteSK) ||
+            !is_string($parametersSK) ||
+            !is_string($nameEN) || !is_string($noteEN) ||
+            !is_string($parametersEN) ||
+            !is_string($price) || !is_string($availability) ||
+            $nameSK === '' || $noteSK === '' || $parametersSK === '' ||
+            $nameEN === '' || $noteEN === '' || $parametersEN === ''
+        ) {
+            $this->respond(false, 'Vyplňte všetky údaje produktu.', 400);
+        }
+
+        if (!is_numeric($price) || (float) $price < 0) {
+            $this->respond(false, 'Neplatná cena produktu.', 400);
+        }
+
+        if (!in_array($availability, ['0', '1'], true)) {
+            $this->respond(false, 'Neplatná dostupnosť produktu.', 400);
+        }
+
+        if (
+            !isset($_FILES['product_img_form']) ||
+            $_FILES['product_img_form']['error'] !== UPLOAD_ERR_OK
+        ) {
+            $this->respond(false, 'Obrázok sa nepodarilo nahrať.', 400);
         }
 
         $file = $_FILES['product_img_form'];
 
-        if ($file['size'] > (5 * 1024 * 1024)) {
-            $this->respond(false, 'Obrázok môže mať maximálne 5MB', 402);
+        if ($file['size'] > 5 * 1024 * 1024) {
+            $this->respond(false, 'Obrázok môže mať maximálne 5 MB.', 400);
         }
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -391,42 +437,93 @@ class CreateProduct extends AdminController
         ];
 
         if (!isset($allowedTypes[$mimeType])) {
-            $this->respond(false, 'Obrázok nie je v podporovanom formáte', 402);
+            $this->respond(false, 'Nepodporovaný formát obrázka.', 400);
         }
 
-        $uploadDirectory = __DIR__ . '/../../../shared/imgs';
+        $uploadDirectory = __DIR__ . '/../../../shared/imgs/';
+
+        if (!is_dir($uploadDirectory) || !is_writable($uploadDirectory)) {
+            $this->respond(false, 'Priečinok na obrázky nie je dostupný.', 500);
+        }
 
         $imageName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
-
         $uploadPath = $uploadDirectory . $imageName;
 
         if (!move_uploaded_file($file['tmp_name'], $uploadPath)) {
-            $this->respond(false, 'Obrázok sa nepodarilo uložiť', 500);
+            $this->respond(false, 'Obrázok sa nepodarilo uložiť.', 500);
         }
 
         try {
-        $this->pdo->beginTransaction();
-        $sql = "INSERT INTO products
-        (id_translation, nazov, popisok, obrazok, cena, dostupnost)
-        VALUES
-        (:id_translation, :nazov, :popisok, :obrazok, :cena, :dostupnost)";
+            $this->pdo->beginTransaction();
+
+            $sql = "INSERT INTO products
+            (obrazok, cena, dostupnost)
+            VALUES
+            (:obrazok, :cena, :dostupnost)";
 
             $stmt = $this->pdo->prepare($sql);
 
             $stmt->execute([
-                //'id_translation' => $idTranslation,
-                'nazov' => $_POST['product_name_form'],
-                'popisok' => $_POST['product_note_form'],
                 'obrazok' => $imageName,
-                'cena' => $_POST['product_price_form'],
-                'dostupnost' => $_POST['product_stored_form']
+                'cena' => $price,
+                'dostupnost' => $availability
             ]);
 
-            $this->respond(true, 'Obrázok sa úspešne uložil', 200);
-        } catch (Throwable $e) {
-            error_log('Logout error: ' . $e->getMessage());
+            $productId = (int) $this->pdo->lastInsertId();
 
-            $this->respond(false, 'Nastala interná chyba servera', 500);
+            $sql = "SELECT code, id
+            FROM languages
+            WHERE code IN ('sk', 'en')";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute();
+
+            $languages = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+
+            if (!isset($languages['sk'], $languages['en'])) {
+                throw new RuntimeException('Požadované jazyky neboli nájdené.');
+            }
+
+            $sql = "INSERT INTO product_translations
+            (id_product, language_id, nazov, popisok, parametre)
+            VALUES
+            (:id_product, :language_id, :nazov, :popisok, :parametre)";
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $stmt->execute([
+                'id_product' => $productId,
+                'language_id' => $languages['sk'],
+                'nazov' => $nameSK,
+                'popisok' => $noteSK,
+                'parametre' => $parametersSK
+            ]);
+
+            $stmt->execute([
+                'id_product' => $productId,
+                'language_id' => $languages['en'],
+                'nazov' => $nameEN,
+                'popisok' => $noteEN,
+                'parametre' => $parametersEN
+            ]);
+
+            $this->pdo->commit();
+
+            $this->respond(true, 'Produkt bol úspešne vytvorený.', 200);
+
+        } catch (Throwable $e) {
+
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            if (file_exists($uploadPath)) {
+                unlink($uploadPath);
+            }
+
+            error_log('CreateProduct error: ' . $e->getMessage());
+
+            $this->respond(false, 'Produkt sa nepodarilo vytvoriť.', 500);
         }
     }
 }

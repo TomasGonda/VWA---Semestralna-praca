@@ -135,6 +135,9 @@ class AdminUploadFile {
         document.addEventListener('drop', e => {
             e.preventDefault();
         });
+        this.dropZone.addEventListener('click', () => {
+            this.fileInput.click();
+        });
 
         this.dropZone.addEventListener('dragover', e => {
             e.preventDefault();

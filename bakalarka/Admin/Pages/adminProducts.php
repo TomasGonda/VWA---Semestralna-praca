@@ -13,10 +13,38 @@ if (
 
 require_once __DIR__ . '/../../databaseConections/database.php';
 
-$sql = "select id_product, id_translation, nazov, popisok, obrazok, cena, dostupnost from products order by nazov desc";
+$sql = "SELECT
+            p.id_product,
+            p.obrazok,
+            p.cena,
+            p.dostupnost,
+
+            pt_sk.nazov AS nazov_sk,
+            pt_sk.popisok AS popisok_sk,
+            pt_sk.parametre AS parametre_sk,
+
+            pt_en.nazov AS nazov_en,
+            pt_en.popisok AS popisok_en,
+            pt_en.parametre AS parametre_en
+
+        FROM products p
+
+        LEFT JOIN product_translations pt_sk
+            ON p.id_product = pt_sk.id_product
+            AND pt_sk.language_id = (
+                SELECT id FROM languages WHERE code = 'sk'
+            )
+
+        LEFT JOIN product_translations pt_en
+            ON p.id_product = pt_en.id_product
+            AND pt_en.language_id = (
+                SELECT id FROM languages WHERE code = 'en'
+            )
+
+        ORDER BY p.dostupnost DESC";
 
 $stmt = $pdo->query($sql);
-$products = $stmt->fetchAll(); ?>
+$products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
 
 <head>
     <meta charset="UTF-8">
@@ -25,7 +53,6 @@ $products = $stmt->fetchAll(); ?>
 
     <link rel="stylesheet" href="../../../shared/css/global.css">
     <link rel="stylesheet" href="../../../shared/css/Admin/adminInterface.css">
-    <link rel="stylesheet" href="../../../shared/css/Admin/adminTranslations.css">
 
     <script>
         const BASE_URL = "../../../shared/";
@@ -39,6 +66,14 @@ $products = $stmt->fetchAll(); ?>
             <a href="../../Pages/index.php">Späť na hlavnú stránku</a>
             <div class="form-list">
                 <article class="form-card">
+                    <h2>Hľadať</h2>
+                    <form id="product-search">
+                        <input type="search" id="search-input" placeholder="Zadaj tag prekladu...">
+                        <button type="submit">Hľadať</button>
+                    </form>
+                    <p id="search-message" hidden></p>
+                </article>
+                <article class="form-card">
                     <h2>Vytvoriť nový produkt</h2>
 
                     <form class="admin-form create-translation" data-url="../../Admin/Admin-scripts/admin-scripts.php"
@@ -48,14 +83,14 @@ $products = $stmt->fetchAll(); ?>
 
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-                        <div class="translation-forms">
+                        <div class="product-forms">
 
                             <h3>Spoločné údaje produktu</h3>
 
-                            <label>Cena (€):</label>
-                            <input type="number" name="product_price_form" min="0" step="0.01" required>
+                            <label>Cena (€):</label><br>
+                            <input type="number" name="product_price_form" min="0" step="0.01" required><br>
 
-                            <label>Obrázok:</label>
+                            <label>Obrázok:</label><br>
 
                             <div class="product-drop-zone" id="product-drop-zone">
 
@@ -69,7 +104,7 @@ $products = $stmt->fetchAll(); ?>
 
                                 <img id="product-image-preview" hidden alt="Náhľad produktu">
 
-                            </div>
+                            </div><br>
 
                             <label>Dostupnosť:</label><br>
                             <select name="product_stored_form" required>
@@ -81,21 +116,27 @@ $products = $stmt->fetchAll(); ?>
 
                             <h3>Slovenský preklad (SK)</h3>
 
-                            <label>Názov:</label>
-                            <input type="text" name="product_name_form_sk" required>
+                            <label>Názov:</label><br>
+                            <input type="text" name="product_name_form_sk" required><br>
 
                             <label>Popisok:</label><br>
-                            <textarea name="product_note_form_sk" required></textarea>
+                            <textarea name="product_note_form_sk" rows="3" required></textarea><br>
+
+                            <label>Parametre:</label><br>
+                            <textarea name="product_parameters_form_sk" rows="10" required></textarea><br>
 
                             <hr>
 
                             <h3>Anglický preklad (EN)</h3>
 
-                            <label>Name:</label>
+                            <label>Name:</label><br>
                             <input type="text" name="product_name_form_en" required><br>
 
                             <label>Description:</label><br>
-                            <textarea name="product_note_form_en" required></textarea><br>
+                            <textarea name="product_note_form_en" rows="3" required></textarea><br>
+
+                            <label>Parameters:</label><br>
+                            <textarea name="product_parameters_form_en" rows="10" required></textarea><br>
 
                             <button type="submit">Vytvoriť produkt</button>
 
@@ -106,41 +147,52 @@ $products = $stmt->fetchAll(); ?>
                     </form>
                 </article>
 
-                <article class="form-card">
-                    <h2>Hľadať</h2>
-                    <form id="product-search">
-                        <input type="search" id="search-input" placeholder="Zadaj tag prekladu...">
-                        <button type="submit">Hľadať</button>
-                    </form>
-                    <p id="search-message" hidden></p>
-                </article>
-
                 <?php foreach ($products as $product): ?>
                     <article class="form-card product-card" id="product-<?= (int) $product['id_product'] ?>">
 
-                        <form class="admin-form edit-product" data-url="../Admin-scripts/updateProduct.php" method="POST">
+                        <form class="admin-form edit-product" data-url="../Admin-scripts/admin-scripts.php" method="POST">
+
+                            <input type="hidden" name="action" value="update-product">
 
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
                             <input type="hidden" name="id_product" value="<?= (int) $product['id_product'] ?>">
 
-                            <input type="hidden" name="id_translation" value="<?= (int) $product['id_translation'] ?>">
-
                             <div class="product-forms">
 
-                                <h2>
-                                    Produkt #<?= (int) $product['id_product'] ?>
-                                </h2>
+                                <h2>Produkt #<?= (int) $product['id_product'] ?></h2>
 
-                                <label>Názov:</label>
-                                <input type="text" name="nazov" value="<?= htmlspecialchars($product['nazov']) ?>" required>
+                                <label>Názov (SK):</label>
+                                <input type="text" name="product_name_form_sk"
+                                    value="<?= htmlspecialchars($product['nazov_sk'] ?? '') ?>" required>
 
-                                <label>Popis:</label>
-                                <textarea name="popisok"><?= htmlspecialchars($product['popisok'] ?? '') ?></textarea>
+                                <label>Popis (SK):</label>
+                                <textarea
+                                    name="product_note_form_sk"><?= htmlspecialchars($product['popisok_sk'] ?? '') ?></textarea>
+
+                                <label>Parametre (SK):</label>
+                                <textarea
+                                    name="product_parameters_form_sk"><?= htmlspecialchars($product['parametre_sk'] ?? '') ?></textarea>
+
+                                <label>Name (EN):</label>
+                                <input type="text" name="product_name_form_en"
+                                    value="<?= htmlspecialchars($product['nazov_en'] ?? '') ?>" required>
+
+                                <label>Description (EN):</label>
+                                <textarea
+                                    name="product_note_form_en"><?= htmlspecialchars($product['popisok_en'] ?? '') ?></textarea>
+
+                                <label>Parameters (EN):</label>
+                                <textarea
+                                    name="product_parameters_form_en"><?= htmlspecialchars($product['parametre_en'] ?? '') ?></textarea>
 
                                 <label>Obrázok:</label>
+
                                 <input type="text" name="obrazok"
                                     value="<?= htmlspecialchars($product['obrazok'] ?? '') ?>">
+
+                                <img src="../../../shared/imgs/<?= htmlspecialchars($product['obrazok'] ?? '') ?>"
+                                    alt="Náhľad produktu" class="product-image-preview">
 
                                 <label>Cena (€):</label>
                                 <input type="number" name="cena" step="0.01" min="0"
@@ -157,28 +209,14 @@ $products = $stmt->fetchAll(); ?>
                                 </select>
 
                                 <button type="submit">Uložiť zmeny</button>
+                                <button type="submit" class="delete-button">
+                                    Vymazať produkt
+                                </button>
 
                             </div>
 
                             <p class="form-message" hidden></p>
                         </form>
-
-                        <?php if (($_SESSION['admin_role'] ?? '') === 'dev'): ?>
-                            <form class="admin-form delete-product" data-url="../Admin-scripts/deleteProduct.php" method="POST"
-                                onsubmit="return confirm('Naozaj chcete vymazať tento produkt?');">
-
-                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
-
-                                <input type="hidden" name="id_product" value="<?= (int) $product['id_product'] ?>">
-
-                                <button type="submit" class="delete-button">
-                                    Vymazať produkt
-                                </button>
-
-                                <p class="form-message" hidden></p>
-                            </form>
-                        <?php endif; ?>
-
                     </article>
                 <?php endforeach; ?>
             </div>
