@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hostiteľ: 127.0.0.1:3307
--- Čas generovania: Po 30.Nov 2026, 14:22
+-- Čas generovania: So 05.Dec 2026, 11:50
 -- Verzia serveru: 10.4.32-MariaDB
 -- Verzia PHP: 8.5.12
 
@@ -41,7 +41,9 @@ CREATE TABLE `admins` (
 
 INSERT INTO `admins` (`id`, `username`, `password_hash`, `created_at`, `role`) VALUES
 (1, 'admin', '$2y$12$BZMOglQoB4IkFIXOWEkeFOsVe/7kxOOqiEP7CQNi31ueLXxrdSAQu', '2026-11-08 15:17:38', 'admin'),
-(2, 'dev', '$2y$12$nERB5U.Hx9DnQBGv2Akf7uxHsGnaQqP0dly1wZBpNPRnFPxQNHTFS', '2026-11-14 15:53:46', 'dev');
+(2, 'dev', '$2y$12$nERB5U.Hx9DnQBGv2Akf7uxHsGnaQqP0dly1wZBpNPRnFPxQNHTFS', '2026-11-14 15:53:46', 'dev'),
+(3, 'test_admin', '$2y$12$8lOJP6v5eQbaN1x6TX.hOer1IsawssbEyi5MdX/Irpx201LDiESem', '2026-12-05 11:46:36', 'admin'),
+(4, 'test_dev', '$2y$12$qKWTZMeTfy6iA/iZkMBB5.OMZ9p5ji7C6Dq7K/4eXY/FPsgYg/hi2', '2026-12-05 11:48:42', 'dev');
 
 -- --------------------------------------------------------
 
@@ -112,15 +114,18 @@ CREATE TABLE `products` (
   `id_product` int(10) UNSIGNED NOT NULL,
   `obrazok` varchar(255) NOT NULL,
   `cena` decimal(10,2) NOT NULL,
-  `dostupnost` tinyint(1) NOT NULL DEFAULT 1
+  `dostupnost` tinyint(1) NOT NULL DEFAULT 1,
+  `tag_1` varchar(100) DEFAULT NULL,
+  `tag_2` varchar(100) DEFAULT NULL,
+  `tag_3` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Sťahujem dáta pre tabuľku `products`
 --
 
-INSERT INTO `products` (`id_product`, `obrazok`, `cena`, `dostupnost`) VALUES
-(1, 'aa6c6679d4b5ed72cd82bda3760b7f60.jpg', 999.00, 1);
+INSERT INTO `products` (`id_product`, `obrazok`, `cena`, `dostupnost`, `tag_1`, `tag_2`, `tag_3`) VALUES
+(1, 'aa6c6679d4b5ed72cd82bda3760b7f60.jpg', 999.00, 1, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -312,7 +317,7 @@ ALTER TABLE `translations`
 -- AUTO_INCREMENT pre tabuľku `admins`
 --
 ALTER TABLE `admins`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pre tabuľku `contact`

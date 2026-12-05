@@ -68,7 +68,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                 <article class="form-card">
                     <h2>Hľadať</h2>
                     <form id="product-search">
-                        <input type="search" id="search-input" placeholder="Zadaj tag prekladu...">
+                        <input type="search" id="search-input" placeholder="Zadaj názov produktu...">
                         <button type="submit">Hľadať</button>
                     </form>
                     <p id="search-message" hidden></p>
@@ -111,6 +111,15 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                                 <option value="1">Dostupný</option>
                                 <option value="0">Nedostupný</option>
                             </select><br>
+
+                            <label>Tag 1:</label><br>
+                            <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+
+                            <label>Tag 2:</label><br>
+                            <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+
+                            <label>Tag 3:</label><br>
+                            <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
 
                             <hr>
 
@@ -171,20 +180,20 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                                     name="product_note_form_sk"><?= htmlspecialchars($product['popisok_sk'] ?? '') ?></textarea>
 
                                 <label>Parametre (SK):</label>
-                                <textarea
-                                    name="product_parameters_form_sk"><?= htmlspecialchars($product['parametre_sk'] ?? '') ?></textarea>
+                                <textarea name="product_parameters_form_sk"
+                                    rows="10"><?= htmlspecialchars($product['parametre_sk'] ?? '') ?></textarea>
 
                                 <label>Name (EN):</label>
                                 <input type="text" name="product_name_form_en"
                                     value="<?= htmlspecialchars($product['nazov_en'] ?? '') ?>" required>
 
                                 <label>Description (EN):</label>
-                                <textarea
-                                    name="product_note_form_en"><?= htmlspecialchars($product['popisok_en'] ?? '') ?></textarea>
+                                <textarea name="product_note_form_en"
+                                    rows="3"><?= htmlspecialchars($product['popisok_en'] ?? '') ?></textarea>
 
                                 <label>Parameters (EN):</label>
-                                <textarea
-                                    name="product_parameters_form_en"><?= htmlspecialchars($product['parametre_en'] ?? '') ?></textarea>
+                                <textarea name="product_parameters_form_en"
+                                    rows="10"><?= htmlspecialchars($product['parametre_en'] ?? '') ?></textarea>
 
                                 <label>Obrázok:</label>
 
@@ -206,7 +215,16 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                                     <option value="0" <?= !(bool) $product['dostupnost'] ? 'selected' : '' ?>>
                                         Nedostupný
                                     </option>
-                                </select>
+                                </select><br>
+                                <!--TODO : Dorobit tagy -->
+                                <label>Tag 1:</label><br>
+                                <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+
+                                <label>Tag 2:</label><br>
+                                <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+
+                                <label>Tag 3:</label><br>
+                                <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
 
                                 <button type="submit">Uložiť zmeny</button>
                                 <button type="submit" class="delete-button">
