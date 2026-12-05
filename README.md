@@ -3,6 +3,13 @@
 Tomáš Gonda
 
 5ZYI32
+## Test users
+
+Meno: test_admin
+Heslo: admin
+
+Meno: test_dev
+Heslo: dev
 
 ## Stručný opis projektu
 

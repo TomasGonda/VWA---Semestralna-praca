@@ -75,6 +75,6 @@ class AuthController extends BaseController
     {
         $this->app->getAuthenticator()->logout();
 
-        return $this->redirect($this->url("auth.login"));
+        return $this->redirect($this->url("home.index"));
     }
 }

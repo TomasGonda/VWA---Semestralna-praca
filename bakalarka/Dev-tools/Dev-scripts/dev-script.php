@@ -1,9 +1,9 @@
 <?php
-require_once __DIR__ . '/../databaseConections/database.php';
+require_once __DIR__ . '/../../databaseConections/database.php';
 
-$username = '---';
-$password = '---*';
-$rola = '---';
+$username = '***';
+$password = '***';
+$rola = '***';
 
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 

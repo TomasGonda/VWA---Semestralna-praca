@@ -64,6 +64,16 @@ class Carousel {
 
         this.showImage(this.currentImage);
     }
+
+    previousImage() {
+        this.currentImage--;
+
+        if (this.currentImage <= 0) {
+            this.currentImage = this.images.length;
+        }
+
+        this.showImage(this.currentImage);
+    }
 }
 
 //const arrow = document.querySelectorAll('.arrow');
