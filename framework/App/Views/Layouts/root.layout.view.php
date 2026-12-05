@@ -67,7 +67,7 @@
 
                 <nav class="top-links">
                     <a href="<?= $link->url("auth.login") ?>">
-                        <?= htmlspecialchars($translations['about'] ?? "O Nás", ENT_QUOTES, "UTF-8") ?>
+                        <?= htmlspecialchars($translations['login'] ?? "Prihlásenie", ENT_QUOTES, "UTF-8") ?>
                     </a>
 
                     <a href="<?= $link->url("home.contact") ?>">
@@ -126,14 +126,21 @@
             </button>
             <nav class="nav-bar" id="nav-bar" aria-label="Hlavná navigácia">
 
-                <a
-                    href=""><?= htmlspecialchars($translations['menu_sport_tables'] ?? "Športové tabule", ENT_QUOTES, "UTF-8") ?></a>
-                <a
-                    href=""><?= htmlspecialchars($translations['menu_stop_watch'] ?? "Stopky", ENT_QUOTES, "UTF-8") ?></a>
-                <a
-                    href=""><?= htmlspecialchars($translations['menu_basketball'] ?? "Basketball", ENT_QUOTES, "UTF-8") ?></a>
-                <a
-                    href=""><?= htmlspecialchars($translations['menu_utilities'] ?? "Príslušenstvo", ENT_QUOTES, "UTF-8") ?></a>
+                <a href="">
+                    <?= htmlspecialchars($translations['general_info'] ?? 'Všeobecné informácie') ?>
+                </a>
+
+                <a href="">
+                    <?= htmlspecialchars($translations['menu_sport_tables'] ?? 'Športové tabule') ?>
+                </a>
+
+                <a href="">
+                    <?= htmlspecialchars($translations['menu_utilities'] ?? 'Basketball') ?>
+                </a>
+
+                <a href="">
+                    <?= htmlspecialchars($translations['documents'] ?? 'Dokumenty') ?>
+                </a>
             </nav>
         </div>
     </div>

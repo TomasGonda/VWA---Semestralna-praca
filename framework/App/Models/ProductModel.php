@@ -14,6 +14,10 @@ class ProductModel extends Model
     public ?float $cena = null;
     public ?int $dostupnost = null;
 
+    public ?string $tag_1 = null;
+    public ?string $tag_2 = null;
+    public ?string $tag_3 = null;
+
     public static function getAllProductsWithTranslations(): array
     {
         $products = self::getAll(
@@ -42,7 +46,11 @@ class ProductModel extends Model
 
                 'nazov_en' => null,
                 'popisok_en' => null,
-                'parametre_en' => null
+                'parametre_en' => null,
+
+                'tag_1' => $product->tag_1,
+                'tag_2' => $product->tag_2,
+                'tag_3' => $product->tag_3
             ];
 
             foreach ($translations as $translation) {
