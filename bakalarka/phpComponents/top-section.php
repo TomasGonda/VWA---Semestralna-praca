@@ -120,11 +120,11 @@
                 <?= htmlspecialchars($translations['general_info'] ?? 'Všeobecné informácie') ?>
             </a>
 
-            <a href="">
+            <a href="../Pages/productGallery.php">
                 <?= htmlspecialchars($translations['menu_sport_tables'] ?? 'Športové tabule') ?>
             </a>
 
-            <a href="">
+            <a href="../Pages/utilities.php">
                 <?= htmlspecialchars($translations['menu_utilities'] ?? 'Basketball') ?>
             </a>
 

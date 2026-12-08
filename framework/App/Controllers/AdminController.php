@@ -194,16 +194,6 @@ class AdminController extends BaseController
         }
     }
 
-    public function logout(Request $request): Response
-    {
-        $_SESSION = [];
-
-        session_destroy();
-
-        return $this->redirect($this->url('home.index'));
-
-    }
-
     public function adminTranslations(Request $request): Response
     {
         $db = Connection::getInstance();
@@ -514,7 +504,6 @@ class AdminController extends BaseController
     {
 
     }
-
     public function uploadDocument(Request $request): Response
     {
     }
@@ -556,10 +545,10 @@ class AdminController extends BaseController
         $sk = trim($_POST['translation_sk'] ?? '');
         $en = trim($_POST['translation_en'] ?? '');
         /*var_dump($_POST);
-        exit;*/
+        exit;
         error_log('KEY: ' . $translation_key);
         error_log('SK: ' . $sk);
-        error_log('EN: ' . $en);
+        error_log('EN: ' . $en);*/
 
         if ($translation_key === '' || $sk === '' || $en === '') {
             return $this->jsonResponse(false, 'Vyplňte všetky polia.', 400);
@@ -686,7 +675,7 @@ class AdminController extends BaseController
                 );
             }
 
-            // Vymažeme oba jazykové záznamy.
+            //Mažem oba jazykové záznamy naraz.
             $sql = 'DELETE FROM translations WHERE id IN (:id_sk, :id_en)';
 
             $stmt = $pdo->prepare($sql);
