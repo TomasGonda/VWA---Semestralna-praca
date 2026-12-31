@@ -20,23 +20,53 @@ $products = $productModel->getFiltereredProducts($languageId);
 </head>
 
 <body>
+    <!-- TODO - Add filter and translations -->
+    <section class="filter-section">
+        <div class="filter-card">
+            <form method="POST">
+
+                <label>
+                    <input type="checkbox" name="tags[]" value="stopky">
+                    Stopky
+                </label>
+
+                <label>
+                    <input type="checkbox" name="tags[]" value="futball">
+                    Futbal
+                </label>
+
+                <label>
+                    <input type="checkbox" name="tags[]" value="hokej">
+                    Hokej
+                </label>
+
+                <button type="submit">Filtrovať</button>
+
+            </form>
+        </div>
+    </section>
     <section class="product-section">
         <div class="product-grid">
 
             <?php foreach ($products as $product): ?>
-                <div class="product-card">
+                <a href="productDetails.php?id=<?= (int) $product['id_product'] ?>" class="product-card">
+
                     <img src="../../shared/imgs/<?= htmlspecialchars($product['obrazok'] ?? '') ?>"
                         alt="<?= htmlspecialchars($product['nazov']) ?>">
+
                     <h3>
                         <?= htmlspecialchars($product['nazov']) ?>
                     </h3>
+
                     <p>
                         <?= htmlspecialchars($product['popisok'] ?? '') ?>
                     </p>
+
                     <span>
                         <?= htmlspecialchars((string) $product['cena']) ?> €
                     </span>
-                </div>
+
+                </a>
 
             <?php endforeach; ?>
 
