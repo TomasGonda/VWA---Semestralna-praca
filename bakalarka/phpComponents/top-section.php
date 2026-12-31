@@ -88,7 +88,7 @@
             <img class="header-img" src="../../shared/imgs/Logo_cele.png" alt="LGR - domovská stránka">
         </a>
 
-        <form class="search-form" action="" method="get">
+        <!--<form class="search-form" action="" method="get">
             <input type="search" name="q"
                 placeholder="<?= htmlspecialchars($translations['search_placeholder'] ?? 'Vyhľadávanie') ?>"
                 aria-label="Vyhľadávanie produktov">
@@ -96,7 +96,7 @@
             <button type="submit" aria-label="Hľadať">
                 <?= htmlspecialchars($translations['search'] ?? 'Hľadať') ?>
             </button>
-        </form>
+        </form> -->
 
         <div class="header-actions">
             <a href="">

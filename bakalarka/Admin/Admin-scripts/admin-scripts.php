@@ -792,14 +792,142 @@ class UpdateProduct extends AdminController
 }
 
 class DeleteProduct extends AdminController
-{
+{ 
+    public function run(): never
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
+        if (!$this->checkPermission(['admin', 'dev'])) {
+            $this->respond(false, 'Nemáte oprávnenie.', 403);
+        }
+
+        if (!$this->checkPostMethod()) {
+            $this->respond(false, 'Neplatná požiadavka.', 400);
+        }
+
+        if (!$this->csrfCheck()) {
+            $this->respond(false, 'Neplatný CSRF token.', 403);
+        }
+
+        $productId = filter_var(
+            $_POST['id_product'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if(!$productId || $productId <= 0) {
+            $this->respond(false, 'Neplatné ID produktu.', 400);
+        }
+
+        try {
+            $stmt = $this->pdo->prepare(
+                "SELECT obrazok FROM products WHERE id_product = :id_product"
+            );
+
+            $stmt->execute([':id_product' => $productId]);
+            $existingProduct = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if(!$existingProduct) {
+                $this->respond(false, 'Produkt s týmto ID neexistuje.', 404);
+            }
+
+            $this->pdo->beginTransaction();
+
+            $stmt = $this->pdo->prepare(
+                "DELETE FROM products WHERE id_product = :id_product"
+            );
+            $stmt->execute([':id_product' => $productId]);
+            $this->pdo->commit();
+
+            if ($existingProduct['obrazok']) {
+                $imagePath = __DIR__ . '/../../../shared/imgs/' . basename($existingProduct['obrazok']);
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+
+            $this->respond(true, 'Produkt bol úspešne vymazaný.', 200);
+        } catch (Throwable $e) {
+
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            error_log('DeleteProduct error: ' . $e->getMessage());
+
+            $this->respond(false, 'Produkt sa nepodarilo vymazať.', 500);
+        }
+    }
 }
 
 
 class UpdateLanguage extends AdminController
 {
+        public function run(): never
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
+        if(!$this->checkPermission(['admin', 'dev'])) {
+            $this->respond(false, 'Nemáte oprávnenie.', 403);
+        }
+
+        if(!$this->checkPostMethod()) {
+            $this->respond(false, 'Neplatná požiadavka.', 400);
+        }
+
+        if(!$this->csrfCheck()) {
+            $this->respond(false, 'Neplatný CSRF token.', 403);
+        }
+
+        $idSK = filter_var($_POST['id_sk'] ?? null, FILTER_VALIDATE_INT);
+        $idEN = filter_var($_POST['id_en'] ?? null, FILTER_VALIDATE_INT);
+
+        $sk = $_POST['sk'] ?? '';
+        $en = $_POST['en'] ?? '';
+
+        if (!$idSK || !$idEN || $idSK <= 0 || $idEN <= 0 || !is_string($sk) || !is_string($en) || trim($sk) === '' || trim($en) === '') {
+            $this->respond(false, 'Neplatné ID jazyka.', 400);
+        }
+
+        $sk = trim($sk);
+        $en = trim($en);
+
+        try {
+            $this->pdo->beginTransaction();
+
+            $sql = "Update translations 
+            set translation_value =:value 
+            where id = :id";
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $stmt->execute([
+                ':value' => $sk,
+                ':id' => $idSK
+            ]);
+
+            $stmt->execute([
+                ':value' => $en,
+                ':id' => $idEN
+            ]);
+
+            $this->pdo->commit();
+
+            $this->respond(true, 'Preklad bol úspešne aktualizovaný.', 200);
+
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            error_log('UpdateLanguage error: ' . $e->getMessage());
+
+            $this->respond(false, 'Preklad sa nepodarilo aktualizovať.', 500);
+        }
+    }
 }
 
 class UploadDocument extends AdminController

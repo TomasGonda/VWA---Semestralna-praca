@@ -56,8 +56,8 @@ $translations = $stmt->fetchAll(); ?>
                     <article class="form-card">
                         <h2>Vytvoriť nový</h2>
 
-                        <form class="admin-form create-translation" data-url="../../Dev-tools/Dev-scripts/manage-language.php"
-                            method="POST">
+                        <form class="admin-form create-translation"
+                            data-url="../../Dev-tools/Dev-scripts/manage-language.php" method="POST">
 
                             <input type="hidden" name="action" value="create">
 
@@ -93,8 +93,9 @@ $translations = $stmt->fetchAll(); ?>
                 <?php foreach ($translations as $translation): ?>
                     <article class="form-card translation-card" id="translation-<?= htmlspecialchars($translation['tk']) ?>"
                         data-tag="<?= htmlspecialchars($translation['tk']) ?>">
-                        <form class="admin-form edit-translation" data-url="../Admin-scripts/updateLanguage.php" method="POST">
-
+                        <form class="admin-form edit-translation" data-url="../Admin-scripts/admin-scripts.php"
+                            method="POST">
+                            <input type="hidden" name="action" value="update-language">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                             <input type="hidden" name="id_sk" value="<?= (int) $translation['id_sk'] ?>">
                             <input type="hidden" name="id_en" value="<?= (int) $translation['id_en'] ?>">
@@ -114,8 +115,9 @@ $translations = $stmt->fetchAll(); ?>
                             <p class="form-message" hidden></p>
                         </form>
                         <?php if (($_SESSION['admin_role'] ?? '') === 'dev'): ?>
-                            <form class="admin-form delete-translation" data-url="../../Dev-tools/Dev-scripts/manage-language.php"
-                                method="POST" onsubmit="return confirm('Naozaj chcete vymazať tento preklad?');">
+                            <form class="admin-form delete-translation"
+                                data-url="../../Dev-tools/Dev-scripts/manage-language.php" method="POST"
+                                onsubmit="return confirm('Naozaj chcete vymazať tento preklad?');">
 
                                 <input type="hidden" name="action" value="delete">
 
