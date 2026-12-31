@@ -1,9 +1,9 @@
-<select name="product_tag_3" required>
-    <option value="no-tag">Vyberte tag</option>
-    <option value="stopky">Stopky</option>
-    <option value="futball">Futball</option>
-    <option value="hokej">Hokej</option>
-    <option value="basketball">Basketball</option>
-    <option value="banery">Baner</option>
-    <option value="prislusenstvo">Príslušenstvo</option>
+<select name="product_tag_<?= (int) $tagNumber ?>" required>
+    <option value="no-tag" <?= $selectedTag === null ? 'selected' : '' ?>>Vyberte tag</option>
+    <option value="stopky" <?= $selectedTag === 'stopky' ? 'selected' : '' ?>>Stopky</option>
+    <option value="futball" <?= $selectedTag === 'futball' ? 'selected' : '' ?>>Futball</option>
+    <option value="hokej" <?= $selectedTag === 'hokej' ? 'selected' : '' ?>>Hokej</option>
+    <option value="basketball" <?= $selectedTag === 'basketball' ? 'selected' : '' ?>>Basketball</option>
+    <option value="banery" <?= $selectedTag === 'banery' ? 'selected' : '' ?>>Baner</option>
+    <option value="prislusenstvo" <?= $selectedTag === 'prislusenstvo' ? 'selected' : '' ?>>Príslušenstvo</option>
 </select>

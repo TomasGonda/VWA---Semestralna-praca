@@ -18,6 +18,9 @@ $sql = "SELECT
             p.obrazok,
             p.cena,
             p.dostupnost,
+            p.tag_1,
+            p.tag_2,
+            p.tag_3,
 
             pt_sk.nazov AS nazov_sk,
             pt_sk.popisok AS popisok_sk,
@@ -113,13 +116,18 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                             </select><br>
 
                             <label>Tag 1:</label><br>
-                            <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+                            <?php
+                            $selectedTag = null;
+                            $tagNumber = 1;
+                            require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
 
                             <label>Tag 2:</label><br>
-                            <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+                            <?php $tagNumber = 2;
+                            require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
 
                             <label>Tag 3:</label><br>
-                            <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+                            <?php $tagNumber = 3;
+                            require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
 
                             <hr>
 
@@ -159,7 +167,8 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                 <?php foreach ($products as $product): ?>
                     <article class="form-card product-card" id="product-<?= (int) $product['id_product'] ?>">
 
-                        <form class="admin-form edit-product" data-url="../Admin-scripts/admin-scripts.php" method="POST" enctype="multipart/form-data">
+                        <form class="admin-form edit-product" data-url="../Admin-scripts/admin-scripts.php" method="POST"
+                            enctype="multipart/form-data">
 
                             <input type="hidden" name="action" value="update-product">
 
@@ -215,15 +224,26 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                                         Nedostupný
                                     </option>
                                 </select><br>
-                                <!--TODO : Dorobit tagy -->
                                 <label>Tag 1:</label><br>
-                                <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+                                <?php
+                                $tagNumber = 1;
+                                $selectedTag = $product['tag_1'];
+                                require __DIR__ . '/../../phpComponents/product-tags.php';
+                                ?><br>
 
                                 <label>Tag 2:</label><br>
-                                <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+                                <?php
+                                $tagNumber = 2;
+                                $selectedTag = $product['tag_2'];
+                                require __DIR__ . '/../../phpComponents/product-tags.php';
+                                ?><br>
 
                                 <label>Tag 3:</label><br>
-                                <?php require __DIR__ . '/../../phpComponents/product-tags.php'; ?><br>
+                                <?php
+                                $tagNumber = 3;
+                                $selectedTag = $product['tag_3'];
+                                require __DIR__ . '/../../phpComponents/product-tags.php';
+                                ?><br>
 
                                 <button type="submit">Uložiť zmeny</button>
                                 <button type="submit" class="delete-button">

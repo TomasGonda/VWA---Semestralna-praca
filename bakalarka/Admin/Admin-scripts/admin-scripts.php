@@ -394,6 +394,8 @@ class CreateProduct extends AdminController
         $price = $_POST['product_price_form'] ?? '';
         $availability = $_POST['product_stored_form'] ?? '';
 
+        $tags = $this->validateProductTags();
+
         if (
             !is_string($nameSK) || !is_string($noteSK) ||
             !is_string($parametersSK) ||
@@ -460,17 +462,32 @@ class CreateProduct extends AdminController
         try {
             $this->pdo->beginTransaction();
 
-            $sql = "INSERT INTO products
-            (obrazok, cena, dostupnost)
-            VALUES
-            (:obrazok, :cena, :dostupnost)";
+            $sql = "INSERT INTO products (
+                obrazok,
+                cena,
+                dostupnost,
+                tag_1,
+                tag_2,
+                tag_3
+            )
+            VALUES (
+                :obrazok,
+                :cena,
+                :dostupnost,
+                :tag_1,
+                :tag_2,
+                :tag_3
+            )";
 
             $stmt = $this->pdo->prepare($sql);
 
             $stmt->execute([
                 'obrazok' => $imageName,
                 'cena' => $price,
-                'dostupnost' => $availability
+                'dostupnost' => $availability,
+                ':tag_1' => $tags['tag_1'],
+                ':tag_2' => $tags['tag_2'],
+                ':tag_3' => $tags['tag_3']
             ]);
 
             $productId = (int) $this->pdo->lastInsertId();
@@ -584,6 +601,8 @@ class UpdateProduct extends AdminController
         $price = $_POST['cena'] ?? '';
         $availability = $_POST['dostupnost'] ?? '';
 
+        $tags = $this->validateProductTags();
+
         $fields = [
             $nameSK,
             $noteSK,
@@ -667,18 +686,24 @@ class UpdateProduct extends AdminController
 
         try {
             $this->pdo->beginTransaction();
-            $sql = "update products 
-                    set obrazok = :obrazok, 
-                    cena = :cena, 
-                    dostupnost = :dostupnost 
-                    where id_product = :id_product";
+            $sql = "UPDATE products
+                SET obrazok = :obrazok,
+                    cena = :cena,
+                    dostupnost = :dostupnost,
+                    tag_1 = :tag_1,
+                    tag_2 = :tag_2,
+                    tag_3 = :tag_3
+                WHERE id_product = :id_product";
 
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([
                 ':obrazok' => $imageName,
                 ':cena' => $price,
                 ':dostupnost' => $availability,
-                ':id_product' => $productId
+                ':id_product' => $productId,
+                ':tag_1' => $tags['tag_1'],
+                ':tag_2' => $tags['tag_2'],
+                ':tag_3' => $tags['tag_3']
             ]);
 
             $stmt = $this->pdo->prepare(
