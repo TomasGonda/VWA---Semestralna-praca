@@ -338,9 +338,16 @@ class AdminFormsResponds {
         this.showMessage('Spracovávanie požiadavky...', true, form);
 
         try {
+            const formData = new FormData(form);
+
+            console.log('Odosielané dáta:');
+            for (const [key, value] of formData.entries()) {
+                console.log(key, value);
+            }
+
             const response = await fetch(url, {
                 method: 'POST',
-                body: new FormData(form)
+                body: formData
             });
 
             console.log('Akcia:', action);

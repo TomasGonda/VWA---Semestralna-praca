@@ -453,9 +453,9 @@ class CreateProduct extends AdminController
             $this->respond(false, 'Obrázok sa nepodarilo uložiť.', 500);
         }
 
-        if (!chmod($uploadPath, 0664)) {
+        /*if (!chmod($uploadPath, 0664)) {
             error_log('Nepodarilo sa nastaviť oprávnenia obrázka: ' . $uploadPath);
-        }
+        }*/
 
         try {
             $this->pdo->beginTransaction();
@@ -534,7 +534,236 @@ class CreateProduct extends AdminController
 
 class UpdateProduct extends AdminController
 {
+    public function run(): never
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
+        if (!$this->checkPermission(['admin', 'dev'])) {
+            $this->respond(false, 'Nemáte oprávnenie.', 403);
+        }
+
+        if (!$this->checkPostMethod()) {
+            $this->respond(false, 'Neplatná požiadavka.', 400);
+        }
+
+        if (!$this->csrfCheck()) {
+            $this->respond(false, 'Neplatný CSRF token.', 403);
+        }
+
+        $productId = filter_var(
+            $_POST['id_product'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if ($productId === false || $productId === null || $productId <= 0) {
+            $this->respond(false, 'Neplatné ID produktu.', 400);
+        }
+
+        $stmt = $this->pdo->prepare(
+            "SELECT id_product, obrazok FROM products WHERE id_product = :id_product"
+        );
+
+        $stmt->execute([':id_product' => $productId]);
+
+        $existingProduct = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$existingProduct) {
+            $this->respond(false, 'Produkt s týmto ID neexistuje.', 404);
+        }
+
+        $nameSK = $_POST['product_name_form_sk'] ?? '';
+        $noteSK = $_POST['product_note_form_sk'] ?? '';
+        $parametersSK = $_POST['product_parameters_form_sk'] ?? '';
+
+        $nameEn = $_POST['product_name_form_en'] ?? '';
+        $noteEn = $_POST['product_note_form_en'] ?? '';
+        $parametersEn = $_POST['product_parameters_form_en'] ?? '';
+
+        $price = $_POST['cena'] ?? '';
+        $availability = $_POST['dostupnost'] ?? '';
+
+        $fields = [
+            $nameSK,
+            $noteSK,
+            $parametersSK,
+            $nameEn,
+            $noteEn,
+            $parametersEn,
+            $price,
+            $availability
+        ];
+
+        foreach ($fields as $field) {
+            if (!is_string($field) || trim($field) === '') {
+                $this->respond(false, 'Vyplňte všetky údaje produktu.', 400);
+            }
+        }
+
+        $nameSK = trim($nameSK);
+        $noteSK = trim($noteSK);
+        $parametersSK = trim($parametersSK);
+
+        $nameEn = trim($nameEn);
+        $noteEn = trim($noteEn);
+        $parametersEn = trim($parametersEn);
+
+        if (
+            $nameSK === '' || $noteSK === '' || $parametersSK === '' ||
+            $nameEn === '' || $noteEn === '' || $parametersEn === ''
+        ) {
+            $this->respond(false, 'Vyplňte všetky údaje produktu.', 400);
+        }
+
+        if (!is_numeric($price) || (float) $price < 0) {
+            $this->respond(false, 'Neplatná cena produktu.', 400);
+        }
+
+        if (!in_array($availability, ['0', '1'], true)) {
+            $this->respond(false, 'Neplatná dostupnosť produktu.', 400);
+        }
+
+        $imageName = $existingProduct['obrazok'] ?? null;
+        $newImageUploaded = false;
+
+        $uploadDirectory = __DIR__ . '/../../../shared/imgs/';
+
+        if (isset($_FILES['product_img_form']) && $_FILES['product_img_form']['error'] === UPLOAD_ERR_OK) {
+            $file = $_FILES['product_img_form'];
+
+            if ($file['size'] > 5 * 1024 * 1024) {
+                $this->respond(false, 'Obrázok môže mať maximálne 5 MB.', 400);
+            }
+
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->file($file['tmp_name']);
+
+            $allowedTypes = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp'
+            ];
+
+            if (!isset($allowedTypes[$mimeType])) {
+                $this->respond(false, 'Nepodporovaný formát obrázka.', 400);
+            }
+
+            $newImageName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+            $uploadPath = $uploadDirectory . $newImageName;
+
+            if (!move_uploaded_file($file['tmp_name'], $uploadPath)) {
+                $this->respond(false, 'Obrázok sa nepodarilo uložiť.', 500);
+            }
+
+            /*if (!chmod($uploadPath, 0664)) {
+                error_log('Nepodarilo sa nastaviť oprávnenia obrázka: ' . $uploadPath);
+            }*/
+
+            $imageName = $newImageName;
+            $newImageUploaded = true;
+        }
+        $oldImage = $existingProduct['obrazok'] ?? null;
+
+        try {
+            $this->pdo->beginTransaction();
+            $sql = "update products 
+                    set obrazok = :obrazok, 
+                    cena = :cena, 
+                    dostupnost = :dostupnost 
+                    where id_product = :id_product";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([
+                ':obrazok' => $imageName,
+                ':cena' => $price,
+                ':dostupnost' => $availability,
+                ':id_product' => $productId
+            ]);
+
+            $stmt = $this->pdo->prepare(
+                "select code, id from languages where code in ('sk', 'en')"
+            );
+
+            $stmt->execute();
+            $languages = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+
+            if (!isset($languages['sk'], $languages['en'])) {
+                throw new RuntimeException('Požadované jazyky neboli nájdené.');
+            }
+
+            $sql = "update product_translations 
+                    set nazov = :nazov, 
+                    popisok = :popisok, 
+                    parametre = :parametre 
+                    where id_product = :id_product and language_id = :language_id";
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $translations = [
+                [
+                    'language_id' => $languages['sk'],
+                    'nazov' => $nameSK,
+                    'popisok' => $noteSK,
+                    'parametre' => $parametersSK
+                ],
+                [
+                    'language_id' => $languages['en'],
+                    'nazov' => $nameEn,
+                    'popisok' => $noteEn,
+                    'parametre' => $parametersEn
+                ]
+            ];
+
+            foreach ($translations as $translation) {
+                $stmt->execute([
+                    ':id_product' => $productId,
+                    ':language_id' => $translation['language_id'],
+                    ':nazov' => $translation['nazov'],
+                    ':popisok' => $translation['popisok'],
+                    ':parametre' => $translation['parametre']
+                ]);
+
+                if ($stmt->rowCount() === 0) {
+                    $check = $this->pdo->prepare(
+                        "select count(*) from product_translations 
+                                where id_product = :id_product and language_id = :language_id"
+                    );
+
+                    $check->execute([
+                        ':id_product' => $productId,
+                        ':language_id' => $translation['language_id']
+                    ]);
+
+                    if (!$check->fetchColumn()) {
+                        throw new RuntimeException('Nepodarilo sa aktualizovať preklad produktu.');
+                    }
+                }
+            }
+            $this->pdo->commit();
+
+            if ($newImageUploaded && $oldImage) {
+                $oldImagePath = $uploadDirectory . $oldImage;
+                if (file_exists($oldImagePath)) {
+                    unlink($oldImagePath);
+                }
+            }
+
+            $this->respond(true, 'Produkt bol úspešne aktualizovaný.', 200);
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            if ($newImageUploaded && isset($uploadPath) && file_exists($uploadPath)) {
+                unlink($uploadPath);
+            }
+
+            error_log('UpdateProduct error: ' . $e->getMessage());
+
+            $this->respond(false, 'Produkt sa nepodarilo aktualizovať.', 500);
+        }
+    }
 }
 
 class DeleteProduct extends AdminController

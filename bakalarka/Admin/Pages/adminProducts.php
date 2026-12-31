@@ -159,7 +159,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                 <?php foreach ($products as $product): ?>
                     <article class="form-card product-card" id="product-<?= (int) $product['id_product'] ?>">
 
-                        <form class="admin-form edit-product" data-url="../Admin-scripts/admin-scripts.php" method="POST">
+                        <form class="admin-form edit-product" data-url="../Admin-scripts/admin-scripts.php" method="POST" enctype="multipart/form-data">
 
                             <input type="hidden" name="action" value="update-product">
 
@@ -195,10 +195,9 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC); ?>
                                 <textarea name="product_parameters_form_en"
                                     rows="10"><?= htmlspecialchars($product['parametre_en'] ?? '') ?></textarea>
 
-                                <label>Obrázok:</label>
+                                <label>Obrázok (nepovinné):</label>
 
-                                <input type="text" name="obrazok"
-                                    value="<?= htmlspecialchars($product['obrazok'] ?? '') ?>">
+                                <input type="file" name="product_img_form" accept="image/png, image/jpeg, image/webp">
 
                                 <img src="../../../shared/imgs/<?= htmlspecialchars($product['obrazok'] ?? '') ?>"
                                     alt="Náhľad produktu" class="product-image-preview">
