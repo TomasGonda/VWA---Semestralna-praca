@@ -1,9 +1,23 @@
+<?php 
+require_once __DIR__ . '/../databaseConections/database_ini.php';
+require_once __DIR__ . '/../Models/ProductTagModel.php';
+
+$tagModel = new ProductTagModel();
+$productTags = $tagModel->getTags();
+?>
+
 <select name="product_tag_<?= (int) $tagNumber ?>" required>
-    <option value="no-tag" <?= $selectedTag === null ? 'selected' : '' ?>>Vyberte tag</option>
-    <option value="stopky" <?= $selectedTag === 'stopky' ? 'selected' : '' ?>>Stopky</option>
-    <option value="futball" <?= $selectedTag === 'futball' ? 'selected' : '' ?>>Futball</option>
-    <option value="hokej" <?= $selectedTag === 'hokej' ? 'selected' : '' ?>>Hokej</option>
-    <option value="basketball" <?= $selectedTag === 'basketball' ? 'selected' : '' ?>>Basketball</option>
-    <option value="banery" <?= $selectedTag === 'banery' ? 'selected' : '' ?>>Baner</option>
-    <option value="prislusenstvo" <?= $selectedTag === 'prislusenstvo' ? 'selected' : '' ?>>Príslušenstvo</option>
+
+    <?php foreach ($productTags as $tagValue => $tagData): ?>
+
+        <option value="<?= htmlspecialchars($tagValue) ?>"
+            <?= ($selectedTag === null && $tagValue === 'no-tag') ||
+                $selectedTag === $tagValue ? 'selected' : '' ?>>
+
+            <?= htmlspecialchars($tagData[$language] ?? $tagValue) ?? '' ?>
+
+        </option>
+
+    <?php endforeach; ?>
+
 </select>

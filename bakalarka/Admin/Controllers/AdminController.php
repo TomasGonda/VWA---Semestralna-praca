@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../Models/ProductTagModel.php';
 class AdminController
 {
     protected PDO $pdo;
@@ -72,31 +73,24 @@ class AdminController
     }
 
     protected function validateProductTags(): array
-    {
-        $tag1 = $_POST['product_tag_1'] ?? 'no-tag';
-        $tag2 = $_POST['product_tag_2'] ?? 'no-tag';
-        $tag3 = $_POST['product_tag_3'] ?? 'no-tag';
+{
+    $tag1 = $_POST['product_tag_1'] ?? 'no-tag';
+    $tag2 = $_POST['product_tag_2'] ?? 'no-tag';
+    $tag3 = $_POST['product_tag_3'] ?? 'no-tag';
 
-        $allowedTags = [
-            'no-tag',
-            'stopky',
-            'futball',
-            'hokej',
-            'basketball',
-            'banery',
-            'prislusenstvo'
-        ];
+    $tagModel = new ProductTagModel();
+    $allowedTags = $tagModel->getAllowedTags();
 
-        foreach ([$tag1, $tag2, $tag3] as $tag) {
-            if (!is_string($tag) || !in_array($tag, $allowedTags, true)) {
-                $this->respond(false, 'Neplatný tag produktu.', 400);
-            }
+    foreach ([$tag1, $tag2, $tag3] as $tag) {
+        if (!is_string($tag) || !in_array($tag, $allowedTags, true)) {
+            $this->respond(false, 'Neplatný tag produktu.', 400);
         }
-
-        return [
-            'tag_1' => $tag1 === 'no-tag' ? null : $tag1,
-            'tag_2' => $tag2 === 'no-tag' ? null : $tag2,
-            'tag_3' => $tag3 === 'no-tag' ? null : $tag3
-        ];
     }
+
+    return [
+        'tag_1' => $tag1 === 'no-tag' ? null : $tag1,
+        'tag_2' => $tag2 === 'no-tag' ? null : $tag2,
+        'tag_3' => $tag3 === 'no-tag' ? null : $tag3
+    ];
+}
 }

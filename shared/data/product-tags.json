@@ -1,0 +1,30 @@
+{
+    "no-tag": {
+        "sk": "Vyberte tag",
+        "en": "Select tag"
+    },
+    "stopky": {
+        "sk": "Stopky",
+        "en": "Stopwatches"
+    },
+    "futball": {
+        "sk": "Futbal",
+        "en": "Football"
+    },
+    "hokej": {
+        "sk": "Hokej",
+        "en": "Hockey"
+    },
+    "basketball": {
+        "sk": "Basketbal",
+        "en": "Basketball"
+    },
+    "banery": {
+        "sk": "Banery",
+        "en": "Banners"
+    },
+    "prislusenstvo": {
+        "sk": "Príslušenstvo",
+        "en": "Accessories"
+    }
+}
